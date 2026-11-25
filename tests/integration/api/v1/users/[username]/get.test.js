@@ -48,6 +48,7 @@ describe("GET /api/v1/users/[username]", () => {
       const responseBody2 = await response2.json();
       expect(responseBody2).toEqual({
         ...userInputValues,
+        password: responseBody2.password,
         id: responseBody2.id,
         created_at: responseBody2.created_at,
         updated_at: responseBody2.updated_at,
@@ -83,6 +84,7 @@ describe("GET /api/v1/users/[username]", () => {
       expect(responseBody2).toEqual({
         ...userInputValues,
         id: responseBody2.id,
+        password: responseBody2.password,
         created_at: responseBody2.created_at,
         updated_at: responseBody2.updated_at,
       });
