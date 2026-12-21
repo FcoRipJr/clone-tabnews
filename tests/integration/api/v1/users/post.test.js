@@ -1,4 +1,6 @@
 import orchestrator from "tests/orchestrator.js";
+import user from "models/user.js";
+import password from "models/password.js";
 import { version as uuidVersion } from "uuid";
 beforeAll(async () => {
   await orchestrator.waitForAllServices();
@@ -28,12 +30,27 @@ describe("POST /api/v1/users", () => {
       expect(responseBody).toEqual({
         ...userInputValues,
         id: responseBody.id,
+        password: responseBody.password,
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
       });
       expect(uuidVersion(responseBody.id)).toBe(4);
       expect(Date.parse(responseBody.created_at)).not.toBeNaN();
       expect(Date.parse(responseBody.updated_at)).not.toBeNaN();
+
+      const userInDarabase = await user.findOneByUsername(
+        userInputValues.username,
+      );
+      const correctPasswordMatche = await password.compare(
+        userInputValues.password,
+        userInDarabase.password,
+      );
+      const incorrectPasswordMatche = await password.compare(
+        "wrongpassword",
+        userInDarabase.password,
+      );
+      expect(correctPasswordMatche).toBe(true);
+      expect(incorrectPasswordMatche).toBe(false);
     });
     test("With duplicate 'email'", async () => {
       let userInputValues1 = {
@@ -70,7 +87,7 @@ describe("POST /api/v1/users", () => {
         name: "ValidationError",
         status_code: 400,
         message: "O email informado já está sendo utilizado.",
-        action: "Utilize outro email para realizar o cadastro.",
+        action: "Utilize outro email para realizar esta operação.",
       });
     });
 
@@ -109,7 +126,7 @@ describe("POST /api/v1/users", () => {
         name: "ValidationError",
         status_code: 400,
         message: "O username informado já está sendo utilizado.",
-        action: "Utilize outro username para realizar o cadastro.",
+        action: "Utilize outro username para realizar esta operação.",
       });
     });
   });
